@@ -5,6 +5,7 @@
  */
 
 import { connect } from "cloudflare:sockets";
+import { agentRoute, wantsMarkdown, markdownResponse, HOMEPAGE_LINK } from "./lib/agent.js";
 
 const BINANCE_BASE  = 'https://data-api.binance.vision/api/v3';
 const COINBASE_BASE = 'https://api.exchange.coinbase.com';
@@ -379,6 +380,11 @@ export default {
     // With the preflight short-circuit gone, an OPTIONS would otherwise fall
     // through to the route handlers and be proxied upstream as if it were a GET.
     // This site only ever reads.
+    // Agent endpoints (lib/agent.js): /mcp takes POST, so this runs before the
+    // GET-only guard below. Static data only — no upstream calls.
+    const agentResponse = await agentRoute(request, url);
+    if (agentResponse) return agentResponse;
+
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('{"error":"method not allowed"}', {
         status: 405,
@@ -467,7 +473,9 @@ export default {
       return new Response(PRIVACY_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     }
 
-    // Everything else → serve index.html
+    // Everything else → serve index.html, or its Markdown rendition to agents
+    // that ask for one (Accept: text/markdown).
+    if (wantsMarkdown(request)) return markdownResponse();
     const htmlHeaders = {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-cache',
@@ -476,6 +484,8 @@ export default {
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Vary': 'Accept',
+      'Link': HOMEPAGE_LINK,
     };
     if (request.headers.get('If-None-Match') === HTML_ETAG) {
       return new Response(null, { status: 304, headers: htmlHeaders });
