@@ -1011,6 +1011,42 @@ const TRACKED_TOKENS = __TRACKED_TOKENS__;
 const trackedMap = {};
 TRACKED_TOKENS.forEach(t => { trackedMap[t.sym] = t; });
 
+// WebMCP (draft browser API): lets an in-page agent read the tracked list without
+// scraping the table. Same two read-only tools as the server-side /mcp endpoint
+// in lib/agent.js. Older Chrome builds put it on navigator, not document.
+{
+  const mc = document.modelContext || navigator.modelContext;
+  if (mc && typeof mc.registerTool === 'function') {
+    const STATUSES = ['monitoring', 'delisting', 'delisted', 'restored'];
+    const reply = out => ({ content: [{ type: 'text', text: JSON.stringify(out) }] });
+    const tools = [
+      {
+        name: 'get_delisting_status',
+        description: 'Look up one ticker in the list of coins Binance has tagged for monitoring or delisting. Returns the record, or tracked:false if Binance has never flagged it.',
+        inputSchema: { type: 'object', properties: { symbol: { type: 'string', description: 'Ticker, e.g. "FTT"' } }, required: ['symbol'] },
+        annotations: { readOnlyHint: true },
+        execute: async ({ symbol }) => {
+          const sym = String(symbol || '').trim().toUpperCase();
+          return reply(trackedMap[sym] ? { tracked: true, ...trackedMap[sym] } : { tracked: false, sym });
+        },
+      },
+      {
+        name: 'list_tokens',
+        description: 'List coins Binance has tagged, optionally by status: monitoring, delisting (announced), delisted, restored (tag lifted).',
+        inputSchema: { type: 'object', properties: { status: { type: 'string', enum: STATUSES } } },
+        annotations: { readOnlyHint: true },
+        execute: async ({ status } = {}) => {
+          const tokens = status ? TRACKED_TOKENS.filter(t => t.status === status) : TRACKED_TOKENS;
+          return reply({ count: tokens.length, tokens });
+        },
+      },
+    ];
+    tools.forEach(tool => {
+      try { Promise.resolve(mc.registerTool(tool)).catch(() => {}); } catch (e) { /* draft API shape changed */ }
+    });
+  }
+}
+
 // Never a delisting candidate here: the shared base plus Binance's own additions
 // (leveraged UP/DOWN tokens, wrapped/legacy tickers). See the lists near CG_TO_CMC.
 const EXCLUDE = new Set([...EXCLUDE_COMMON, ...EXCLUDE_BINANCE_ONLY]);
