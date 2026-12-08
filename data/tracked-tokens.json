@@ -297,9 +297,9 @@
   {
     "sym": "HEI",
     "name": "Heima",
-    "status": "monitoring",
+    "status": "delisting",
     "monDate": "2026-05-22",
-    "delistDate": null,
+    "delistDate": "2026-12-22",
     "restoreDate": null
   },
   {
@@ -377,9 +377,9 @@
   {
     "sym": "GLMR",
     "name": "Moonbeam",
-    "status": "monitoring",
+    "status": "delisting",
     "monDate": "2026-08-11",
-    "delistDate": null,
+    "delistDate": "2026-12-22",
     "restoreDate": null
   },
   {
@@ -393,9 +393,9 @@
   {
     "sym": "MOVR",
     "name": "Moonriver",
-    "status": "monitoring",
+    "status": "delisting",
     "monDate": "2026-08-11",
-    "delistDate": null,
+    "delistDate": "2026-12-22",
     "restoreDate": null
   },
   {
@@ -1321,9 +1321,9 @@
   {
     "sym": "GNS",
     "name": "Gains Network",
-    "status": "monitoring",
+    "status": "delisting",
     "monDate": "2026-09-04",
-    "delistDate": null,
+    "delistDate": "2026-12-22",
     "restoreDate": null
   },
   {

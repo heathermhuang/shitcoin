@@ -144,6 +144,7 @@ td:has(.mcap),td:has(.vol),td:has(.pct),td:has(.depth),td:has(.risk-score),td:ha
 .tk-txt .tk-name{grid-column:1/-1}
 .st-when{display:none;margin-top:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
 .st-when.st-past{color:var(--text-3)}
+.st-when.cb-when{display:block}
 .tk-links a{display:flex;align-items:center;justify-content:center;width:20px;height:20px;opacity:0.45;transition:opacity 0.15s;border-radius:3px}
 .tk-links a:hover{opacity:1}
 .tk-links a img{width:14px;height:14px;border-radius:2px;display:block}
@@ -758,6 +759,11 @@ const EXCLUDE_COINBASE_ONLY = [
     'STX'
 ];
 
+// Both tabs call a score "high" from here up, on the same bands (80/60/40/20).
+// Binance used 70/50/30/15 while Coinbase used 80/60/40/20, so the same word meant
+// a different score on each tab, and each headline counted a different set.
+const HIGH_RISK = 60;
+
 // The row a table shows when nothing matches. An empty result used to render
 // nothing at all, so searching "doge" (excluded above) or a coin outside the
 // selected filter looked like a broken page. setFilter is the tab's global setter.
@@ -1234,7 +1240,9 @@ async function fetchMarketCaps() {
             if (!cg) { leftover.push(sym); continue; }
             if (!liveData[sym]) liveData[sym] = {};
             if (liveData[sym].price !== undefined) {
-                liveData[sym].mcap = cg.market_cap || cg.fully_diluted_valuation || 0;
+                // Market cap only. Falling back to fully diluted value showed a number
+                // CoinGecko itself leaves blank, for coins it can't count the supply of.
+                liveData[sym].mcap = cg.market_cap || 0;
                 liveData[sym].fdv = cg.fully_diluted_valuation;
             }
             if (cg.image) liveData[sym].icon = cg.image;
@@ -1275,7 +1283,7 @@ async function fetchMarketCaps() {
                         if (!liveData[sym]) liveData[sym] = {};
                         // Only update price/mcap for non-delisted coins with live data
                         if (liveData[sym].price !== undefined) {
-                            liveData[sym].mcap = coin.market_cap || coin.fully_diluted_valuation || 0;
+                            liveData[sym].mcap = coin.market_cap || 0; // no FDV fallback, see above
                             liveData[sym].fdv = coin.fully_diluted_valuation;
                         }
                         if (coin.image) liveData[sym].icon = coin.image;
@@ -1421,11 +1429,11 @@ function computeRiskScores() {
 
         t._risk = Math.min(100, Math.max(0, Math.round(risk)));
 
-        // Labels
-        if (t._risk >= 70) t._riskLabel = 'CRITICAL';
-        else if (t._risk >= 50) t._riskLabel = 'HIGH';
-        else if (t._risk >= 30) t._riskLabel = 'MEDIUM';
-        else if (t._risk >= 15) t._riskLabel = 'LOW';
+        // Same bands as the Coinbase tab's riskLabel(); see HIGH_RISK.
+        if (t._risk >= 80) t._riskLabel = 'CRITICAL';
+        else if (t._risk >= HIGH_RISK) t._riskLabel = 'HIGH';
+        else if (t._risk >= 40) t._riskLabel = 'MEDIUM';
+        else if (t._risk >= 20) t._riskLabel = 'LOW';
         else t._riskLabel = 'SAFE';
     });
 }
@@ -1475,7 +1483,7 @@ function getFiltered() {
     else if (filter === 'delisted') list = list.filter(t => t.status === 'delisted');
     else if (filter === 'restored') list = list.filter(t => t.status === 'restored');
     else if (filter === 'active') list = list.filter(t => t.status === 'active' || t.status === 'monitoring' || t.status === 'delisting' || t.status === 'restored');
-    else if (filter === 'highrisk') list = list.filter(t => (t.status === 'active' && t._risk >= 50) || t.status === 'monitoring' || t.status === 'delisting');
+    else if (filter === 'highrisk') list = list.filter(isAtRisk);
     else if (filter === 'all') { /* show everything */ }
 
     // Search
@@ -1518,15 +1526,24 @@ function getFiltered() {
     return list;
 }
 
+// Binance's "At risk": tagged, being delisted, or an untagged coin scoring high.
+// One definition for the headline, the chip count and the filter.
+function isAtRisk(t) {
+    return t.status === 'monitoring' || t.status === 'delisting' || (t.status === 'active' && t._risk >= HIGH_RISK);
+}
+
 function renderStats() {
     const mon = allCoins.filter(t => t.status === 'monitoring').length;
     const deling = allCoins.filter(t => t.status === 'delisting').length;
     const deled = allCoins.filter(t => t.status === 'delisted').length;
     const active = allCoins.filter(t => t.status === 'active').length;
-    const highRisk = allCoins.filter(t => t.status === 'active' && t._risk >= 50).length;
+    const atRisk = allCoins.filter(isAtRisk).length;
+    const untagged = allCoins.filter(t => t.status === 'active' && t._risk >= HIGH_RISK).length;
     const medDays = getMedianMonToDelist();
+    // Counts the same coins as the "At risk" chip. It used to count only untagged
+    // coins scoring high, so it was always smaller than the chip beside it.
     document.getElementById('bn-headline').innerHTML =
-        `${mon} ${mon === 1 ? 'coin is' : 'coins are'} on Binance's watchlist. <em>${highRisk}</em> score as high risk.`;
+        `${mon} ${mon === 1 ? 'coin is' : 'coins are'} on Binance's watchlist. <em>${atRisk}</em> ${atRisk === 1 ? 'is' : 'are'} at risk, ${untagged} of them not yet tagged.`;
     document.getElementById('bn-stats').innerHTML = `
         <div class="stat"><div class="stat-val">${active}</div><div class="stat-label">Active coins</div></div>
         <div class="stat"><div class="stat-val">${deling}</div><div class="stat-label">Delisting now</div></div>
@@ -1542,7 +1559,7 @@ function renderFilters() {
     const deling = allCoins.filter(t => t.status === 'delisting').length;
     const deled = allCoins.filter(t => t.status === 'delisted').length;
     const rest = allCoins.filter(t => t.status === 'restored').length;
-    const highrisk = allCoins.filter(t => (t.status === 'active' && t._risk >= 50) || t.status === 'monitoring' || t.status === 'delisting').length;
+    const highrisk = allCoins.filter(isAtRisk).length;
 
     const tabs = [
         ['active', '<span class="fdot g"></span>Active', active],
@@ -1631,7 +1648,7 @@ function renderTable() {
             changeHtml = `<span class="pct ${cls}">${ld.change >= 0 ? '+' : ''}${ld.change.toFixed(2)}%</span>`;
         }
 
-        const rowClass = t.status === 'delisting' ? 'delisting-row' : t.status === 'delisted' ? 'delisted-row' : t.status === 'restored' ? 'restored-row' : (t.status === 'active' && t._risk >= 70) ? 'highrisk-row' : '';
+        const rowClass = t.status === 'delisting' ? 'delisting-row' : t.status === 'delisted' ? 'delisted-row' : t.status === 'restored' ? 'restored-row' : (t.status === 'active' && t._risk >= HIGH_RISK) ? 'highrisk-row' : '';
         const ghIconUrl = `https://cdn.jsdelivr.net/gh/ErikThiart/cryptocurrency-icons@master/32/${t.sym.toLowerCase()}.png`;
         const primaryIconUrl = ld.icon || ghIconUrl;
         const fallbackIconUrl = ld.icon ? ghIconUrl : '';
@@ -1943,6 +1960,16 @@ const CB_DELISTED = [
     {sym:'PYR',    name:'Vulcan Forged',       delistDate:'2026-11-20'},
     {sym:'STG',    name:'Stargate Finance V1', delistDate:'2026-11-20'},
     {sym:'FORTH',  name:'Ampleforth Governance Token', delistDate:'2026-11-23'},
+    // ── Announced, not yet suspended ─────────────────────────────────────
+    // A future date is the suspension Coinbase has announced on its Exchange status
+    // page. The coin still trades, so the merge below leaves it online and only
+    // attaches the date; once the date passes, the API reports it delisted.
+    {sym:'CFG',    name:'Centrifuge',            delistDate:'2026-12-18'}, // announced 2026-11-18; Centrifuge is ending the token
+    {sym:'AXIS',   name:'Axis Robotics',         delistDate:'2027-01-04'}, // announced 2026-12-03, same batch as AST, NOICE, SHDW, HONEY
+    {sym:'AST',    name:'AirSwap',               delistDate:'2027-01-04'},
+    {sym:'NOICE',  name:'Noice',                 delistDate:'2027-01-04'},
+    {sym:'SHDW',   name:'Shadow',                delistDate:'2027-01-04'},
+    {sym:'HONEY',  name:'Hivemapper',            delistDate:'2027-01-04'},
     // ── Name backfill, added 2026-08-12 ───────────────────────────────────
     // Fully delisted on Coinbase, and the API still returns them, so these rows
     // ALREADY render — just with no curated name, so each falls back to
@@ -1953,8 +1980,8 @@ const CB_DELISTED = [
     // that made PIRATE worth annotating.
     //
     // delistDate is null where no official announcement date could be verified.
-    // The Coinbase tab renders no date column, so null costs nothing here, and
-    // inventing dates would break the VERIFIED_DATA.md standard.
+    // The row then shows no date under its badge; inventing dates would break the
+    // VERIFIED_DATA.md standard.
     {sym:'DREP',   name:'Drep',                  delistDate:'2024-01-04'}, // same 2024-01-04 batch
     {sym:'ATA',    name:'Automata Network',      delistDate:'2024-01-04'}, // suspended 2pm ET alongside DREP, MONA, SYLO
     {sym:'MONA',   name:'Monavale',              delistDate:'2024-01-04'}, // same 2024-01-04 batch — Monavale, NOT MonaCoin
@@ -2053,7 +2080,15 @@ function processProducts(products, stats) {
         if (EXCLUDE.has(d.sym)) continue;
         const existing = map[d.sym];
         if (existing) {
-            if (existing.status === 'online') continue; // still trades — never falsely delist
+            if (existing.status === 'online') {
+                // Still trades: never falsely delist. An announced suspension still in
+                // the future is worth showing, though, so attach its date.
+                if (d.delistDate && d.delistDate >= new Date().toISOString().slice(0, 10)) {
+                    existing.suspendDate = d.delistDate;
+                    existing.name = existing.name || d.name;
+                }
+                continue;
+            }
             existing.name = existing.name || d.name;
             existing.delistDate = existing.delistDate || d.delistDate;
             existing.curated = true;
@@ -2068,7 +2103,7 @@ function processProducts(products, stats) {
 
 function calcRisk(c) {
     if (c.status === 'delisted') return 100;
-    if (c.limitOnly) return 85;
+    if (c.limitOnly || c.suspendDate) return 85; // same floor as a Binance coin with a delist date
     let r = 0;
     const ld = liveData[c.sym] || {};
     const vol = ld.vol || 0;
@@ -2085,11 +2120,12 @@ function calcRisk(c) {
     if (c.pairsOnline > 0 && c.pairsDelisted > 0 && c.pairsDelisted / (c.pairsOnline + c.pairsDelisted) > 0.5) r += 10;
     return Math.min(r, 99);
 }
-function riskLabel(s) { return s >= 80 ? 'critical' : s >= 60 ? 'high' : s >= 40 ? 'medium' : s >= 20 ? 'low' : 'safe'; }
+const cbFmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+function riskLabel(s) { return s >= 80 ? 'critical' : s >= HIGH_RISK ? 'high' : s >= 40 ? 'medium' : s >= 20 ? 'low' : 'safe'; }
 // One definition for the headline, the "High risk" chip count and its filter. The
 // count used >= 60 while the filter used >= 50 or limit-only, so the chip promised
-// fewer coins than clicking it showed. 60 is where riskLabel() starts saying "high".
-function isHighRisk(c) { return c.status !== 'delisted' && (c._risk >= 60 || c.limitOnly); }
+// fewer coins than clicking it showed. HIGH_RISK is where riskLabel() starts saying "high".
+function isHighRisk(c) { return c.status !== 'delisted' && (c._risk >= HIGH_RISK || c.limitOnly); }
 function riskColor(s) { return s >= 80 ? 'var(--red)' : s >= 60 ? '#f87171' : s >= 40 ? 'var(--amber)' : s >= 20 ? '#6ee7b7' : 'var(--green)'; }
 
 // ===== EXCHANGE ICONS =====
@@ -2177,6 +2213,10 @@ function cbRenderAll() {
         if (c.status === 'delisted') badge = '<span class="badge delisted">Delisted</span>';
         else if (c.limitOnly) badge = '<span class="badge limit"><span class="bdot a"></span>Limit only</span>';
         else badge = '<span class="badge online"><span class="bdot g"></span>Online</span>';
+        // The Coinbase table has no date column, so the date rides under the badge
+        // on every screen size (cb-when), not only on phones as on the Binance tab.
+        if (c.status === 'delisted' && c.delistDate) badge += `<div class="st-when st-past cb-when">${cbFmtDate(c.delistDate)}</div>`;
+        else if (c.suspendDate) badge += `<div class="st-when cb-when">Suspends ${cbFmtDate(c.suspendDate)}</div>`;
 
         // Risk
         const riskHtml = `<span class="risk-score ${rl}">${c._risk}<div class="risk-bar"><div class="risk-fill" style="width:${c._risk}%;background:${rc}"></div></div></span>`;
@@ -2188,7 +2228,7 @@ function cbRenderAll() {
             changeHtml = `<span class="pct ${cls}">${ld.change >= 0 ? '+' : ''}${ld.change.toFixed(2)}%</span>`;
         }
 
-        const rowClass = c.status === 'delisted' ? 'delisted-row' : c.limitOnly ? 'limit-row' : (c._risk >= 60 ? 'highrisk-row' : '');
+        const rowClass = c.status === 'delisted' ? 'delisted-row' : c.limitOnly ? 'limit-row' : (c._risk >= HIGH_RISK ? 'highrisk-row' : '');
 
         return `<tr class="${rowClass}">
             <td><div class="tk">${coinIconHtmlCb}<div class="tk-txt"><div class="tk-sym">${c.sym}</div><div class="tk-name">${c.name || ld.name || (c.pairs.length + ' pair' + (c.pairs.length > 1 ? 's' : ''))}</div><div class="tk-links"><a href="${cbLink}" target="_blank" title="${c.status==='delisted'?'CoinGecko':'Coinbase'}">${primaryIcon}</a>${cmcHtml}</div></div></div></td>
@@ -2282,11 +2322,12 @@ async function fetchCoinGeckoData() {
         // Batch fetch from CoinGecko markets API. Active coins first so they get
         // enriched before any rate-limit window, then delisted coins so the delisted
         // tab also shows real names + market caps (not just "N pairs").
-        // Skip coins that already resolved a market cap so the periodic refresh only
-        // retries the gaps left by an earlier rate-limit window — instead of re-fetching
-        // all 400+ and re-triggering the throttle. First run: nothing has mcap, so all
-        // are fetched. This lets blanks fill in over successive refresh cycles.
-        const needs = c => !(liveData[c.sym] && liveData[c.sym].mcap > 0);
+        // Skip coins CoinGecko answered for in the last 30 minutes, so the 3-minute
+        // refresh only retries the gaps left by a rate-limit window instead of
+        // re-fetching all 400+ and re-triggering the throttle. It used to skip any coin
+        // with a market cap for good, so a cap never changed after page load.
+        const MCAP_TTL = 30 * 60 * 1000;
+        const needs = c => !(liveData[c.sym] && Date.now() - (liveData[c.sym].mcapAt || 0) < MCAP_TTL);
         const activeSyms = allCoins.filter(c => c.status !== 'delisted' && needs(c)).map(c => c.sym);
         const delistedSyms = allCoins.filter(c => c.status === 'delisted' && needs(c)).map(c => c.sym);
         const fetchSyms = [...activeSyms, ...delistedSyms];
@@ -2312,7 +2353,8 @@ async function fetchCoinGeckoData() {
             const cg = cbCoinId(sym) ? null : cgBySymbol[sym.toUpperCase()];
             if (!cg) { leftover.push(sym); continue; }
             if (!liveData[sym]) liveData[sym] = {};
-            liveData[sym].mcap = cg.market_cap || cg.fully_diluted_valuation || 0;
+            liveData[sym].mcap = cg.market_cap || 0; // no FDV fallback, see the Binance tab
+            liveData[sym].mcapAt = Date.now();
             if (cg.image) liveData[sym].icon = cg.image;
             if (cg.id) liveData[sym].cgId = cg.id;
             if (cg.name) liveData[sym].name = cg.name;
@@ -2343,7 +2385,8 @@ async function fetchCoinGeckoData() {
                     const sym = batch.find(s => getGeckoId(s) === coin.id);
                     if (sym) {
                         if (!liveData[sym]) liveData[sym] = {};
-                        liveData[sym].mcap = coin.market_cap || coin.fully_diluted_valuation || 0;
+                        liveData[sym].mcap = coin.market_cap || 0;
+                        liveData[sym].mcapAt = Date.now();
                         if (coin.image) liveData[sym].icon = coin.image;
                         if (coin.id) liveData[sym].cgId = coin.id;
                         if (coin.name) liveData[sym].name = coin.name;
