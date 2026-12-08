@@ -406,3 +406,30 @@ now reads catalog 157 for "Token Merge" titles, and flags any tracked coin Binan
 (`halted:`). Stored as `delisting` with the removal date, as EPIC and QUICK are; the page promotes it on load. The
 name says it migrated to AERO, matching the Coinbase VELO row. Every other tracked coin's Binance pairs matched its
 row on 2026-11-26.
+
+---
+
+## 2026-12-08 — Binance delisting notice, Coinbase announced suspensions
+
+### Binance
+
+| Delisted | Token | Source |
+|----------|-------|--------|
+| 2026-12-22 03:00 UTC (announced 2026-12-08 03:00 UTC) | GLMR (Moonbeam), GNS (Gains Network), HEI (Heima), MOVR (Moonriver) | Binance notice a9b5f94d2f3b4c8c9acf1ce01aae75de, "Binance Will Delist GLMR, GNS, HEI, MOVR on 2026-12-22" |
+
+All four were already tracked as `monitoring`. Moved to `delisting` with the notice's spot-trading cessation date,
+found by the daily detector and checked against the notice body. Deposits stop crediting 2026-12-23 03:00 UTC.
+Binance Margin and Loans delist GLMR (with PORTO) earlier, on 2026-12-11 (notice 4ac62a4fbc444662a667fc6912feb82d).
+That is margin only, so it doesn't change the spot rows.
+
+### Coinbase (announced, not yet suspended)
+
+| Suspends | Token | Source |
+|----------|-------|--------|
+| 2026-12-18 | CFG (Centrifuge) | Coinbase Exchange status page, announced 2026-11-18 |
+| 2027-01-04 | AXIS (Axis Robotics), AST (AirSwap), NOICE (Noice), SHDW (Shadow), HONEY (Hivemapper) | Coinbase Exchange status page, announced 2026-12-03 |
+
+Added to `CB_DELISTED` with their future dates. The merge keeps a coin that still trades online and only shows
+"Suspends <date>" under its badge, so nothing is marked delisted early. Names are as written in the status-page
+notice. Not curated: ZETACHAIN, whose pairs went in a 1:1 migration to ZETA on Ethereum (2026-12-07 to 12-10), not a
+listing-standards delisting.
