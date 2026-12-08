@@ -431,5 +431,27 @@ That is margin only, so it doesn't change the spot rows.
 
 Added to `CB_DELISTED` with their future dates. The merge keeps a coin that still trades online and only shows
 "Suspends <date>" under its badge, so nothing is marked delisted early. Names are as written in the status-page
-notice. Not curated: ZETACHAIN, whose pairs went in a 1:1 migration to ZETA on Ethereum (2026-12-07 to 12-10), not a
-listing-standards delisting.
+notice. Not curated here: ZETACHAIN, whose pairs went in a 1:1 migration to ZETA on Ethereum (2026-12-07 to 12-10), not a
+listing-standards delisting. It is recorded as a migration in the next section.
+
+---
+
+## 2026-12-08 — detector PRs #59, #61, #62, #64 (Coinbase)
+
+| Trading disabled | Token | Source |
+|------------------|-------|--------|
+| 2026-12-07 | ZETACHAIN (ZetaChain) | Coinbase Exchange status page, "Upcoming ZETACHAIN-USD migration" (announced 2026-11-06) |
+
+**Migration, not a delisting.** ZetaChain is deprecating its native L1. Coinbase converts ZETACHAIN 1:1 to ZETA on
+Ethereum over 2026-12-07 to 12-10 with no fee, and disabled ZETACHAIN trading, sends and receives on 12-07 after
+limit-only order books. ZETA-USD was already listed and keeps trading. The detector's run on 12-07 still saw
+ZETACHAIN-USD limit-only, and the 12-08 run saw it delisted. The site builds its Coinbase list from the live products
+API, so ZETACHAIN would render as a delisting either way. It gets a `CB_DELISTED` row, as VELO and MATIC did, so the
+row carries a name and date and says it migrated. The name is Coinbase's own (`/currencies/ZETACHAIN`). No CoinGecko
+id is added: `zetachain` is ZETA's id and would show ZETA's live market data on the old ticker.
+
+Also in these runs: AXIS, AST, NOICE, SHDW and HONEY went limit-only. They are already curated with their
+2027-01-04 suspension date (previous section). The 12 quote-pair removals (ALGO-BTC, APE-USDT, APE-EUR, ATOM-USDT,
+SNX-GBP, ADA-ETH, ETC-BTC, CRV-BTC, CHZ-GBP, 1INCH-GBP, ICP-BTC, XLM-BTC) are the consolidation announced on
+2026-11-12; every base asset still trades. Binance has nothing new, and the asset-list check reports 0
+disagreements. The snapshot is from a fresh `--apply` run on 2026-12-08, which equals PR #64's plus ZETACHAIN-USD.
