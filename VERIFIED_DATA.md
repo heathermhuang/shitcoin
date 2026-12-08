@@ -447,8 +447,10 @@ Ethereum over 2026-12-07 to 12-10 with no fee, and disabled ZETACHAIN trading, s
 limit-only order books. ZETA-USD was already listed and keeps trading. The detector's run on 12-07 still saw
 ZETACHAIN-USD limit-only, and the 12-08 run saw it delisted. The site builds its Coinbase list from the live products
 API, so ZETACHAIN would render as a delisting either way. It gets a `CB_DELISTED` row, as VELO and MATIC did, so the
-row carries a name and date and says it migrated. The name is Coinbase's own (`/currencies/ZETACHAIN`). No CoinGecko
-id is added: `zetachain` is ZETA's id and would show ZETA's live market data on the old ticker.
+row carries a name and date and says it migrated. The name is Coinbase's own (`/currencies/ZETACHAIN`). CoinGecko has
+no separate id for the old token, and `zetachain` is ZETA's. Without an override the page guessed that id from the
+lowercased ticker, so the live row showed ZETA's market cap ($135M) until ZETACHAIN was added to `CB_NO_CG`, which
+skips the CoinGecko lookup for it.
 
 Also in these runs: AXIS, AST, NOICE, SHDW and HONEY went limit-only. They are already curated with their
 2027-01-04 suspension date (previous section). The 12 quote-pair removals (ALGO-BTC, APE-USDT, APE-EUR, ATOM-USDT,

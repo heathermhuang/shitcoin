@@ -681,6 +681,12 @@ const CB_COIN_IDS = {
     'AI':'gensyn',           // Gensyn; Binance's AI is Sleepless AI
 };
 
+// Coinbase tickers never looked up on CoinGecko. With no id override the lookup
+// guesses the lowercased ticker, and for a migrated old token that guess can be the
+// NEW coin's id: 'zetachain' is ZETA, so the delisted ZETACHAIN row showed ZETA's
+// market cap. CoinGecko has no separate id for the old token.
+const CB_NO_CG = new Set(['ZETACHAIN']);
+
 // Symbol -> CoinMarketCap slug, for tickers whose CMC slug is not the CoinGecko id.
 // Hoisted out of getCMCSlug(), which is called once per rendered row — this
 // 148-key literal was being rebuilt 100 times per table paint.
@@ -2331,7 +2337,7 @@ async function fetchCoinGeckoData() {
         // re-fetching all 400+ and re-triggering the throttle. It used to skip any coin
         // with a market cap for good, so a cap never changed after page load.
         const MCAP_TTL = 30 * 60 * 1000;
-        const needs = c => !(liveData[c.sym] && Date.now() - (liveData[c.sym].mcapAt || 0) < MCAP_TTL);
+        const needs = c => !CB_NO_CG.has(c.sym) && !(liveData[c.sym] && Date.now() - (liveData[c.sym].mcapAt || 0) < MCAP_TTL);
         const activeSyms = allCoins.filter(c => c.status !== 'delisted' && needs(c)).map(c => c.sym);
         const delistedSyms = allCoins.filter(c => c.status === 'delisted' && needs(c)).map(c => c.sym);
         const fetchSyms = [...activeSyms, ...delistedSyms];
