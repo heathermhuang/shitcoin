@@ -758,6 +758,19 @@ const EXCLUDE_COINBASE_ONLY = [
     'STX'
 ];
 
+// The row a table shows when nothing matches. An empty result used to render
+// nothing at all, so searching "doge" (excluded above) or a coin outside the
+// selected filter looked like a broken page. setFilter is the tab's global setter.
+function emptyRow(setFilter, query, filter, exclude) {
+    const q = query.trim();
+    const esc = s => s.replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+    const msg = !q ? 'No coins in this view right now.'
+        : exclude.has(q.toUpperCase()) ? `${esc(q.toUpperCase())} isn't tracked here: large caps and stablecoins are left out.`
+        : filter !== 'all' ? `No match for "${esc(q)}" in this filter. <a href="#" onclick="${setFilter}('all');return false">Search all coins</a>`
+        : `No coins match "${esc(q)}".`;
+    return `<tr><td colspan="99" class="na" style="text-align:center;padding:28px 12px">${msg}</td></tr>`;
+}
+
 const CG_TO_CMC = {
     'avalanche-2':'avalanche','hedera-hashgraph':'hedera','near':'near-protocol',
     'havven':'synthetix-network-token','binancecoin':'bnb',
@@ -1649,7 +1662,7 @@ function renderTable() {
             <td class="col-spread"><span class="depth">${ld.spread != null ? ld.spread.toFixed(2) + '%' : '—'}</span></td>
             <td class="col-also">${getExchangeIcons(t.sym)}</td>
         </tr>`;
-    }).join('');
+    }).join('') || emptyRow('bnSetFilter', query, filter, EXCLUDE);
 
     // Sort indicators
     document.querySelectorAll('#bn-section th[data-sort]').forEach(th => {
@@ -1997,6 +2010,10 @@ const CB_DELISTED = [
 // ===== DATA PROCESSING =====
 function processProducts(products, stats) {
     const map = {};
+    // Volume is summed across a coin's USD pairs below, so every refresh starts from
+    // zero. It used to add onto the previous refresh's total: each 3-minute refresh
+    // stacked another full day of volume, and the risk score drifted down with it.
+    for (const sym in liveData) delete liveData[sym].vol;
     for (const p of products) {
         const base = p.base_currency;
         if (EXCLUDE.has(base)) continue;
@@ -2069,6 +2086,10 @@ function calcRisk(c) {
     return Math.min(r, 99);
 }
 function riskLabel(s) { return s >= 80 ? 'critical' : s >= 60 ? 'high' : s >= 40 ? 'medium' : s >= 20 ? 'low' : 'safe'; }
+// One definition for the headline, the "High risk" chip count and its filter. The
+// count used >= 60 while the filter used >= 50 or limit-only, so the chip promised
+// fewer coins than clicking it showed. 60 is where riskLabel() starts saying "high".
+function isHighRisk(c) { return c.status !== 'delisted' && (c._risk >= 60 || c.limitOnly); }
 function riskColor(s) { return s >= 80 ? 'var(--red)' : s >= 60 ? '#f87171' : s >= 40 ? 'var(--amber)' : s >= 20 ? '#6ee7b7' : 'var(--green)'; }
 
 // ===== EXCHANGE ICONS =====
@@ -2086,7 +2107,7 @@ function getFiltered() {
     if (filter === 'online') list = list.filter(c => c.status === 'online' && !c.limitOnly);
     else if (filter === 'limit') list = list.filter(c => c.limitOnly);
     else if (filter === 'delisted') list = list.filter(c => c.status === 'delisted');
-    else if (filter === 'highrisk') list = list.filter(c => (c._risk >= 50 || c.limitOnly) && c.status !== 'delisted');
+    else if (filter === 'highrisk') list = list.filter(isHighRisk);
     // Match the name too, as the Binance tab does. Searching "Measurable Data"
     // found nothing here — only "MDT" worked — on the one tab where the name is
     // often the only human-readable label.
@@ -2181,7 +2202,7 @@ function cbRenderAll() {
             <td class="col-ask"><span class="depth">${ld.askDepth ? fmtNum(ld.askDepth,0) : '\u2014'}</span></td>
             <td class="col-also">${getExchangeIcons(c.sym)}</td>
         </tr>`;
-    }).join('');
+    }).join('') || emptyRow('cbSetFilter', query, filter, EXCLUDE);
 
     // Pagination
     document.getElementById('cb-pagination').innerHTML = pages > 1 ? `
@@ -2204,7 +2225,7 @@ function cbRenderAll() {
     const online = allCoins.filter(c => c.status === 'online' && !c.limitOnly);
     const limit = allCoins.filter(c => c.limitOnly);
     const delisted = allCoins.filter(c => c.status === 'delisted');
-    const highrisk = allCoins.filter(c => c._risk >= 60 && c.status !== 'delisted');
+    const highrisk = allCoins.filter(isHighRisk);
     document.getElementById('cb-sOnline').textContent = online.length;
     document.getElementById('cb-sLimit').textContent = limit.length;
     document.getElementById('cb-sDelisted').textContent = delisted.length;
