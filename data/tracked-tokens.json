@@ -1429,5 +1429,13 @@
     "monDate": "2026-11-20",
     "delistDate": null,
     "restoreDate": null
+  },
+  {
+    "sym": "PNUT",
+    "name": "PNUT",
+    "status": "delisted",
+    "monDate": "2026-12-16",
+    "delistDate": "2026-12-16",
+    "restoreDate": null
   }
 ]
