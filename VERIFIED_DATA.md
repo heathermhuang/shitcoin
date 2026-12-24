@@ -491,3 +491,17 @@ Monitoring Tag, so `monDate` is null; the detector's 2026-12-16 was only the del
 Added to `CB_DELISTED` with their future dates. WET (Humidifi) is also limit-only, but no suspension notice names
 it, so it has no row. CFG was due to be suspended on 2026-12-18, but on 2026-12-24 the API still showed CFG-USD
 online and limit-only; its row is unchanged. The Coinbase snapshot is from a fresh `--apply` run on 2026-12-24.
+
+---
+
+## 2026-12-25 — false WAX delisting removed
+
+The `WAX` row (monitoring 2023-07-26, delisted 2024-02-06) is deleted. Both dates came from the unsourced initial
+batch at the top of this file, and Binance never delisted the coin:
+- The notice published 2024-02-06 (f73b083ba6834771b07dbe5319917ae5) delists ANT, MULTI, VAI and XMR on 2024-02-20.
+  It doesn't mention WAX, and no title in the announcement archive reports a WAX or WAXP delisting.
+- Binance trades WAX as WAXP. WAXPUSDT traded every day through February 2024 and still does.
+- `WAXUSDT` is not a Binance symbol, and the asset list has the legacy `WAX` code as `delisted:false`.
+
+No notice for a 2023-07-26 tag on WAX was found. The archive's tag notices only go back to 2024-06-24, so that
+date is unverified and is not carried over. WAXP keeps its row, tagged 2026-12-24.
