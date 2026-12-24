@@ -1429,5 +1429,77 @@
     "monDate": "2026-11-20",
     "delistDate": null,
     "restoreDate": null
+  },
+  {
+    "sym": "PNUT",
+    "name": "PNUT",
+    "status": "delisted",
+    "monDate": "2026-12-16",
+    "delistDate": "2026-12-16",
+    "restoreDate": null
+  },
+  {
+    "sym": "BB",
+    "name": "BB",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "JOE",
+    "name": "JOE",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "MANTRA",
+    "name": "MANTRA",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "RVN",
+    "name": "RVN",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "SAGA",
+    "name": "SAGA",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "STRAX",
+    "name": "STRAX",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "TNSR",
+    "name": "TNSR",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "WAXP",
+    "name": "WAXP",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
   }
 ]
