@@ -668,7 +668,9 @@ const COIN_IDS = {
     'PNT':'pnetwork','IDRT':'rupiah-token','FOR':'force-protocol','WNXM':'wrapped-nxm',
     'SRM':'serum','AI':'sleepless-ai',
     'BANK':'lorenzo-protocol','INIT':'initia','MITO':'mitosis','THE':'thena',
-    'TNSR':'tensor','SYND':'syndicate-3','NEON':'neon','STG':'stargate-finance'
+    'TNSR':'tensor','SYND':'syndicate-3','NEON':'neon','STG':'stargate-finance',
+    'BB':'bouncebit','JOE':'joe','MANTRA':'mantra','SAGA':'saga-2','WAXP':'wax',
+    'PNUT':'peanut-the-squirrel'
 };
 
 // Coinbase-only exceptions to COIN_IDS, for a ticker the two exchanges use for
@@ -729,7 +731,7 @@ const CMC_SLUGS = {
     'S':'sonic','IP':'story','PENGU':'pengu','FARTCOIN':'fartcoin',
     'SPX':'spx6900','MOG':'mog-coin','GIGA':'gigachad','POPCAT':'popcat',
     'AVA':'ava','NFP':'nfprompt','AEUR':'anchored-coins-aeur','TROY':'troy',
-    'FOR':'the-force-protocol'
+    'FOR':'the-force-protocol','MANTRA':'mantra-new','SAGA':'saga','STRAX':'stratis-new'
 };
 
 // Never delisting candidates anywhere: stablecoins and blue chips.
@@ -1980,6 +1982,17 @@ const CB_DELISTED = [
     {sym:'NOICE',  name:'Noice',                 delistDate:'2027-01-04'},
     {sym:'SHDW',   name:'Shadow',                delistDate:'2027-01-04'},
     {sym:'HONEY',  name:'Hivemapper',            delistDate:'2027-01-04'},
+    {sym:'GFI',    name:'Goldfinch',             delistDate:'2027-01-07'}, // announced 2026-12-08, same batch as AERGO, VOXEL, 00, INV
+    {sym:'AERGO',  name:'Aergo',                 delistDate:'2027-01-07'},
+    {sym:'VOXEL',  name:'Voxies',                delistDate:'2027-01-07'},
+    {sym:'00',     name:'00 Token',              delistDate:'2027-01-07'},
+    {sym:'INV',    name:'Inverse Finance',       delistDate:'2027-01-07'},
+    {sym:'MOG',    name:'Mog Coin',              delistDate:'2027-01-11'}, // announced 2026-12-11
+    {sym:'PNUT',   name:'Peanut the Squirrel',   delistDate:'2027-01-22'}, // announced 2026-12-23, same batch as DOLO, A8, HIGH, BLUR
+    {sym:'DOLO',   name:'Dolomite',              delistDate:'2027-01-22'},
+    {sym:'A8',     name:'Ancient8',              delistDate:'2027-01-22'},
+    {sym:'HIGH',   name:'Highstreet',            delistDate:'2027-01-22'},
+    {sym:'BLUR',   name:'Blur',                  delistDate:'2027-01-22'},
     // ── Name backfill, added 2026-08-12 ───────────────────────────────────
     // Fully delisted on Coinbase, and the API still returns them, so these rows
     // ALREADY render — just with no curated name, so each falls back to
