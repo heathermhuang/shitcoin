@@ -457,3 +457,37 @@ Also in these runs: AXIS, AST, NOICE, SHDW and HONEY went limit-only. They are a
 SNX-GBP, ADA-ETH, ETC-BTC, CRV-BTC, CHZ-GBP, 1INCH-GBP, ICP-BTC, XLM-BTC) are the consolidation announced on
 2026-11-12; every base asset still trades. Binance has nothing new, and the asset-list check reports 0
 disagreements. The snapshot is from a fresh `--apply` run on 2026-12-08, which equals PR #64's plus ZETACHAIN-USD.
+
+---
+
+## 2026-12-24 — Binance Monitoring Tag additions
+
+| Tagged | Token | Source |
+|--------|-------|--------|
+| 2026-12-24 (announced 2026-12-24 04:00 UTC) | BB (BounceBit), JOE (JOE), MANTRA (MANTRA), RVN (Ravencoin), SAGA (Saga), STRAX (Xertra), TNSR (Tensor), WAXP (WAX) | Binance notice 6c961615798340aa8106fecddc910861, "Binance Will Extend the Monitoring Tag to Include BB, JOE, MANTRA, RVN, SAGA, STRAX, TNSR & WAXP on 2026-12-24" |
+
+None were tracked before. Names and date are from the English notice body; it removes no tags. Each CoinGecko id
+was matched to Binance's live USDT price on 2026-12-24. MANTRA and STRAX need explicit CoinMarketCap slugs
+(`mantra-new`, `stratis-new`), because the plain slugs open the retired OM and pre-Xertra pages.
+
+### Binance delisting
+
+| Delisted | Token | Source |
+|----------|-------|--------|
+| 2026-12-16 12:00 UTC (announced 2026-12-15) | PNUT (Peanut the Squirrel) | Binance notice 22be6a6edc4a482987fb477e2d33b6da, "Binance Will Delist PNUT on 2026-12-16" |
+
+Delisted at one day's notice because Binance will not support PNUT's token migration. It never carried the
+Monitoring Tag, so `monDate` is null; the detector's 2026-12-16 was only the delist date repeated. CoinGecko's
+`peanut-the-squirrel` now tracks the migrated token, so its price differs from Coinbase's old Solana one.
+
+### Coinbase (announced, not yet suspended)
+
+| Suspends | Token | Source |
+|----------|-------|--------|
+| 2027-01-07 | GFI (Goldfinch), AERGO (Aergo), VOXEL (Voxies), 00 (00 Token), INV (Inverse Finance) | Coinbase Exchange status page, announced 2026-12-08 |
+| 2027-01-11 | MOG (Mog Coin) | Coinbase Exchange status page, announced 2026-12-11 |
+| 2027-01-22 | PNUT (Peanut the Squirrel), DOLO (Dolomite), A8 (Ancient8), HIGH (Highstreet), BLUR (Blur) | Coinbase Exchange status page, announced 2026-12-23 |
+
+Added to `CB_DELISTED` with their future dates. WET (Humidifi) is also limit-only, but no suspension notice names
+it, so it has no row. CFG was due to be suspended on 2026-12-18, but on 2026-12-24 the API still showed CFG-USD
+online and limit-only; its row is unchanged. The Coinbase snapshot is from a fresh `--apply` run on 2026-12-24.

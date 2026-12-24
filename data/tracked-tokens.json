@@ -1429,5 +1429,77 @@
     "monDate": "2026-11-20",
     "delistDate": null,
     "restoreDate": null
+  },
+  {
+    "sym": "BB",
+    "name": "BounceBit",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "JOE",
+    "name": "JOE",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "MANTRA",
+    "name": "MANTRA",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "RVN",
+    "name": "Ravencoin",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "SAGA",
+    "name": "Saga",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "STRAX",
+    "name": "Xertra",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "TNSR",
+    "name": "Tensor",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "WAXP",
+    "name": "WAX",
+    "status": "monitoring",
+    "monDate": "2026-12-24",
+    "delistDate": null,
+    "restoreDate": null
+  },
+  {
+    "sym": "PNUT",
+    "name": "Peanut the Squirrel",
+    "status": "delisting",
+    "monDate": null,
+    "delistDate": "2026-12-16",
+    "restoreDate": null
   }
 ]
