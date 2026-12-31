@@ -9,3 +9,7 @@ command = "node build.js"
 [[routes]]
 pattern = "shitcoin.io/*"
 zone_name = "shitcoin.io"
+
+[[routes]]
+pattern = "www.shitcoin.io/*"
+zone_name = "shitcoin.io"
