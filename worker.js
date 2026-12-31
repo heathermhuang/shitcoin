@@ -362,6 +362,12 @@ export default {
     const proxy = parseProxy(env.PROXY_URL);
     const relay = parseRelay(env);
 
+    // www → apex. Needs the www.shitcoin.io/* route in wrangler.toml; without a
+    // route the hostname answered Cloudflare error 1014.
+    if (url.hostname === 'www.shitcoin.io') {
+      return Response.redirect('https://shitcoin.io' + path, 301);
+    }
+
     // Force HTTPS — check both url.protocol and CF-Visitor header
     const cfVisitor = request.headers.get('CF-Visitor');
     const originalScheme = cfVisitor ? JSON.parse(cfVisitor).scheme : url.protocol.replace(':', '');
